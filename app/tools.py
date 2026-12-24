@@ -12,6 +12,6 @@ FUNDS = {
 
 def lookup_fund(fund_code: str) -> dict | None:
     # TODO：根据基金代码查询基金信息
-    # return FUNDS.get(fund_code)
-    return FUNDS[fund_code]
+    return FUNDS.get(fund_code)
+    # return FUNDS[fund_code]
     

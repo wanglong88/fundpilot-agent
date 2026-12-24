@@ -26,3 +26,39 @@ def call_model(messages: list[dict]) -> str:
     return response
     
     
+TOOLS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "lookup_fund",
+            "description": "根据基金代码查询基金基本信息",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "fund_code": {
+                        "type": "string",
+                        "description": "用户明确提供的基金代码，例如 F001"
+                    }
+                },
+                "required": ["fund_code"]
+            }
+        }
+    }
+]
+
+# 调用大模型，提供工具定义
+def call_model_with_tools(messages: list[dict]):
+    completion = client.chat.completions.create(
+        model="glm-5.3-flash",
+        messages=messages,
+        tools=TOOLS,
+        tool_choice="auto",
+        extra_body={
+            "thinking": {
+                "type": "enabled",
+                "clear_thinking": False
+            }
+        }
+    )
+
+    return completion.choices[0].message
