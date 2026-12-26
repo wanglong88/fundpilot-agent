@@ -27,4 +27,4 @@ import app.agent as agent
 # intent_result = intent.recognize_intent("你好")
 # print(intent_result)
 response = agent.run_agent("F001 是什么基金？")
-print('模型回复:', response)
+# print('模型回复:', response)
