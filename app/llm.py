@@ -43,7 +43,24 @@ TOOLS = [
                 "required": ["fund_code"]
             }
         }
-    }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_fee",
+            "description": "根据基金代码查询基金费率",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "fund_code": {
+                        "type": "string",
+                        "description": "用户明确提供的基金代码，例如 F001"
+                    }
+                },
+                "required": ["fund_code"]
+            }
+        }
+    },
 ]
 
 # 调用大模型，提供工具定义

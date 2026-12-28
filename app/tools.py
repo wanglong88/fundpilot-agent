@@ -9,9 +9,23 @@ FUNDS = {
     }
 }
 
+FEES = {
+    "F001": {
+        "management_fee": "0.60%",
+        "custody_fee": "0.10%"
+    },
+    "F002": {
+        "management_fee": "0.40%",
+        "custody_fee": None
+    }
+}
+
 
 def lookup_fund(fund_code: str) -> dict | None:
     # TODO：根据基金代码查询基金信息
     return FUNDS.get(fund_code)
     # return FUNDS[fund_code]
     
+    
+def get_fee(fund_code: str) -> dict | None:
+    return FEES.get(fund_code)
