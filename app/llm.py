@@ -3,7 +3,7 @@ import asyncio
 
 
 from dotenv import load_dotenv
-from openai import OpenAI, AsyncOpenAI
+from openai import OpenAI, AsyncOpenAI, APIConnectionError, InternalServerError
 
 
 load_dotenv()
@@ -16,7 +16,7 @@ client = OpenAI(
 async_client = AsyncOpenAI(
     api_key=os.getenv("MODEL_API_KEY"),
     base_url=os.getenv("MODEL_BASE_URL"),
-    max_retries=3
+    max_retries=0
 )
 
 def call_model(messages: list[dict]) -> str:
@@ -89,20 +89,39 @@ def call_model_with_tools(messages: list[dict]):
 
 # 异步调用大模型，提供工具定义
 async def call_model_with_tools_async(messages):
-    completion = await asyncio.wait_for(
-        async_client.chat.completions.create(
-            model="glm-5.3-flash",
-            messages=messages,
-            tools=TOOLS,
-            tool_choice="auto",
-            extra_body={
-                "thinking": {
-                    "type": "enabled",
-                    "clear_thinking": False
-                }
-            }
-        ),
-        timeout=60
-    )
     
-    return completion.choices[0].message
+    max_retries = 1
+
+    for attempt in range(max_retries + 1):
+        try:
+            # 为异步任务设置等待时间限制。
+            completion = await asyncio.wait_for( 
+                async_client.chat.completions.create(
+                    model="glm-5.3-flash",
+                    messages=messages,
+                    tools=TOOLS,
+                    tool_choice="auto",
+                    extra_body={
+                        "thinking": {
+                            "type": "enabled",
+                            "clear_thinking": False
+                        }
+                    }
+                ),
+                timeout=60
+            )
+            
+    
+            return completion.choices[0].message
+        except (
+            asyncio.TimeoutError,
+            APIConnectionError,
+            InternalServerError
+        ) as e:
+
+            if attempt == max_retries:
+                raise
+
+            print(f"模型请求失败，准备重试：{type(e).__name__}")
+            # 当前任务挂起1秒，等待重试
+            await asyncio.sleep(1)

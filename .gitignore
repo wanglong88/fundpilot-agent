@@ -1,0 +1,6 @@
+__pycache__/
+.env
+.gitignore
+.venv/
+/data/fundpilot.db
+/data/fundpilot.db-*
