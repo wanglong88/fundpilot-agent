@@ -1,7 +1,9 @@
 import os
+import asyncio 
+
 
 from dotenv import load_dotenv
-from openai import OpenAI
+from openai import OpenAI, AsyncOpenAI
 
 
 load_dotenv()
@@ -9,7 +11,12 @@ load_dotenv()
 # 创建智谱客户端
 client = OpenAI(
     api_key=os.getenv("MODEL_API_KEY"),
-    base_url=os.getenv("MODEL_BASE_URL")
+    base_url=os.getenv("MODEL_BASE_URL"),
+)
+async_client = AsyncOpenAI(
+    api_key=os.getenv("MODEL_API_KEY"),
+    base_url=os.getenv("MODEL_BASE_URL"),
+    max_retries=3
 )
 
 def call_model(messages: list[dict]) -> str:
@@ -78,4 +85,24 @@ def call_model_with_tools(messages: list[dict]):
         }
     )
 
+    return completion.choices[0].message
+
+# 异步调用大模型，提供工具定义
+async def call_model_with_tools_async(messages):
+    completion = await asyncio.wait_for(
+        async_client.chat.completions.create(
+            model="glm-5.3-flash",
+            messages=messages,
+            tools=TOOLS,
+            tool_choice="auto",
+            extra_body={
+                "thinking": {
+                    "type": "enabled",
+                    "clear_thinking": False
+                }
+            }
+        ),
+        timeout=60
+    )
+    
     return completion.choices[0].message

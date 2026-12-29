@@ -1,6 +1,6 @@
 import json
 
-from .llm import call_model_with_tools
+from .llm import call_model_with_tools, call_model_with_tools_async
 import app.tools as tools
 from app.schemas import FundArgs
 
@@ -83,6 +83,67 @@ def run_agent2(user_input: str) -> str:
     for round_index in range(max_tool_rounds + 1):
         print(f'第 {round_index + 1} 次模型请求')
         response = call_model_with_tools(messages)
+
+        # 模型不再请求工具，结束任务
+        if not response.tool_calls:
+            return response.content
+
+        # 达到工具执行轮数上限
+        if round_index == max_tool_rounds:
+            break
+
+        # 保留模型工具调用消息
+        messages.append(
+            response.model_dump(exclude_none=True)
+        )
+        print('模型回复:', response.model_dump(exclude_none=True))    
+        # 处理本轮全部工具调用
+        for tool_call in response.tool_calls:
+
+            # TODO：解析工具名称与参数
+            tool_name = tool_call.function.name
+            tool_args = json.loads(tool_call.function.arguments)
+            print('工具名称:', tool_name)
+            print('工具参数:', tool_args)
+            
+            # TODO：校验工具及参数
+            if tool_name not in TOOL_REGISTRY:
+                raise ValueError(f"未知工具 {tool_name}")
+            
+            validated_args = FundArgs.model_validate(tool_args)
+
+            # TODO：执行工具
+            result = TOOL_REGISTRY[tool_name](**validated_args.model_dump())
+            # TODO：将工具结果加入 messages
+            messages.append({
+                "role": "tool",
+                "tool_call_id": tool_call.id,
+                "content": json.dumps(result, ensure_ascii=False)
+            })
+
+    return "已达到最大工具调用轮数，任务未完成"
+
+
+async def run_agent_async(user_input: str) -> str:
+
+    messages = [
+        {
+            "role": "system",
+            "content": """
+            你是基金信息查询助手。
+            根据用户需求选择合适的工具。
+            缺少基金代码时，要求用户补充。
+            以工具返回结果为准，不得编造数据。
+            """
+        },
+        {"role": "user", "content": user_input}
+    ]
+
+    max_tool_rounds = 3
+
+    for round_index in range(max_tool_rounds + 1):
+        print(f'第 {round_index + 1} 次模型请求')
+        response = await call_model_with_tools_async(messages)
 
         # 模型不再请求工具，结束任务
         if not response.tool_calls:
