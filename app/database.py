@@ -107,7 +107,7 @@ def get_run(
         row = cursor.fetchone()
         return dict(row) if row is not None else None
 
-
+# 记录工具调用事件
 def record_tool_event(
     run_id: str,
     round_no: int,
@@ -126,7 +126,14 @@ def record_tool_event(
                 (run_id, round_no, tool_call_id, tool_name, arguments, result, status),
             )
 
+# 查询所有工具调用事件
+def select_all_tool_events(db_path=DB_PATH):
+    with closing(get_connection(db_path)) as conn:
+        cursor = conn.execute("SELECT * FROM tool_events")
+        return [dict(row) for row in cursor.fetchall()]
 
+
+# 查询工具调用事件
 def get_tool_events(
     run_id: str,
     db_path=DB_PATH
@@ -167,4 +174,5 @@ if __name__ == "__main__":
     #     status="success",
     # )
     # print(get_tool_events("5f54c2a3-0e88-49ee-a178-8d6ff252c6e7"))
-    print(select_all_agent_runs())
+    # print(select_all_agent_runs())
+    print(select_all_tool_events())

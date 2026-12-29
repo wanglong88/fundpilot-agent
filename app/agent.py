@@ -3,7 +3,11 @@ import json
 from .llm import call_model_with_tools, call_model_with_tools_async
 import app.tools as tools
 from app.schemas import FundArgs
+from .database import record_tool_event
+import asyncio
+import logging
 
+logger = logging.getLogger(__name__)
 
 
 
@@ -56,6 +60,10 @@ def run_agent(user_input: str) -> str:
         raise ValueError("暂不支持多轮工具调用")
     return response.content
 
+
+# 自定义异常：达到最大工具调用轮数
+class AgentLoopLimitError(Exception):
+    pass
 
 TOOL_REGISTRY = {
     "lookup_fund": tools.lookup_fund,
@@ -124,8 +132,12 @@ def run_agent2(user_input: str) -> str:
     return "已达到最大工具调用轮数，任务未完成"
 
 
-async def run_agent_async(user_input: str) -> str:
+async def run_agent_async(
+    user_input: str,
+    run_id: str | None = None
+) -> str:
 
+    # 1. 初始化消息
     messages = [
         {
             "role": "system",
@@ -136,50 +148,126 @@ async def run_agent_async(user_input: str) -> str:
             以工具返回结果为准，不得编造数据。
             """
         },
-        {"role": "user", "content": user_input}
+        {
+            "role": "user",
+            "content": user_input
+        }
     ]
 
     max_tool_rounds = 3
 
+    # 2. Agent Loop
     for round_index in range(max_tool_rounds + 1):
-        print(f'第 {round_index + 1} 次模型请求')
+
+        print(f"第 {round_index + 1} 次模型请求")
+
         response = await call_model_with_tools_async(messages)
 
-        # 模型不再请求工具，结束任务
+        # 3. 模型不再请求工具，结束任务
         if not response.tool_calls:
+
+            if not response.content or not response.content.strip():
+                raise ValueError("模型未返回有效回答")
+
             return response.content
 
-        # 达到工具执行轮数上限
+        # 4. 检查最大工具调用轮数
         if round_index == max_tool_rounds:
             break
 
-        # 保留模型工具调用消息
+        # 5. 保留模型的工具调用消息
         messages.append(
             response.model_dump(exclude_none=True)
         )
-        print('模型回复:', response.model_dump(exclude_none=True))    
-        # 处理本轮全部工具调用
+
+        # 6. 处理本轮所有工具调用
         for tool_call in response.tool_calls:
 
-            # TODO：解析工具名称与参数
             tool_name = tool_call.function.name
-            tool_args = json.loads(tool_call.function.arguments)
-            print('工具名称:', tool_name)
-            print('工具参数:', tool_args)
-            
-            # TODO：校验工具及参数
-            if tool_name not in TOOL_REGISTRY:
-                raise ValueError(f"未知工具 {tool_name}")
-            
-            validated_args = FundArgs.model_validate(tool_args)
+            raw_arguments = tool_call.function.arguments
 
-            # TODO：执行工具
-            result = TOOL_REGISTRY[tool_name](**validated_args.model_dump())
-            # TODO：将工具结果加入 messages
+            # 预先保存原始参数，防止 JSON 解析失败
+            arguments_json = json.dumps(
+                {"raw_arguments": raw_arguments},
+                ensure_ascii=False
+            )
+
+            try:
+                # 7. 解析工具参数
+                tool_args = json.loads(raw_arguments)
+
+                arguments_json = json.dumps(
+                    tool_args,
+                    ensure_ascii=False
+                )
+
+                # 8. 校验工具名称
+                if tool_name not in TOOL_REGISTRY:
+                    raise ValueError(f"未知工具 {tool_name}")
+
+                # 9. 校验工具参数
+                validated_args = FundArgs.model_validate(
+                    tool_args
+                )
+
+                # 10. 执行工具
+                result = TOOL_REGISTRY[tool_name](
+                    **validated_args.model_dump()
+                )
+
+                # 11. 序列化工具执行结果
+                result_json = json.dumps(
+                    result,
+                    ensure_ascii=False
+                )
+
+            except Exception as e:
+
+                # 12. 记录失败的工具调用
+                if run_id is not None:
+                    try:
+                        await asyncio.to_thread(
+                            record_tool_event,
+                            run_id=run_id,
+                            round_no=round_index + 1,
+                            tool_call_id=tool_call.id,
+                            tool_name=tool_name,
+                            arguments=arguments_json,
+                            result=json.dumps({
+                                "error_type": type(e).__name__
+                            }),
+                            status="failed"
+                        )
+                    except Exception as db_error:
+                        logger.error(
+                            "工具异常记录写入失败: %s",
+                            type(db_error).__name__
+                        )
+
+                # 继续向服务层抛出原始异常
+                raise
+
+            # 13. 记录成功的工具调用
+            if run_id is not None:
+                await asyncio.to_thread(
+                    record_tool_event,
+                    run_id=run_id,
+                    round_no=round_index + 1,
+                    tool_call_id=tool_call.id,
+                    tool_name=tool_name,
+                    arguments=arguments_json,
+                    result=result_json,
+                    status="success"
+                )
+
+            # 14. 将工具结果加入 messages
             messages.append({
                 "role": "tool",
                 "tool_call_id": tool_call.id,
-                "content": json.dumps(result, ensure_ascii=False)
+                "content": result_json
             })
 
-    return "已达到最大工具调用轮数，任务未完成"
+    # 15. 达到最大工具调用轮数
+    raise AgentLoopLimitError(
+        "已达到最大工具调用轮数，任务未完成"
+    )
