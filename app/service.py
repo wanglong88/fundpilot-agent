@@ -69,4 +69,4 @@ async def execute_agent(user_input: str) -> dict:
 
 if __name__ == "__main__":
     init_db()
-    print(asyncio.run(execute_agent("查询 F001 基金名称及管理费")))
+    # print(asyncio.run(execute_agent("查询 F001 基金名称及管理费")))
