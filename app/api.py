@@ -1,3 +1,5 @@
+# 提供 FastAPI 接口，处理基金问答、运行记录和工具调用详情查询。
+
 import asyncio
 from contextlib import asynccontextmanager
 

@@ -1,3 +1,5 @@
+# 定义意图识别结果和基金查询工具参数的 Pydantic 校验模型。
+
 from typing import Literal
 from pydantic import BaseModel, ConfigDict
 

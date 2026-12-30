@@ -1,3 +1,5 @@
+# 调用模型识别用户的基金查询意图，提取基金代码并校验识别结果。
+
 from pydantic import ValidationError
 
 from .llm import call_model

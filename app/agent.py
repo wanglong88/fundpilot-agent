@@ -1,3 +1,5 @@
+# 实现 Agent 核心逻辑，包括模型调用、工具选择与执行、多轮循环、工具异常处理
+
 import json
 
 from .llm import call_model_with_tools, call_model_with_tools_async

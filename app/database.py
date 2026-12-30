@@ -1,3 +1,5 @@
+# 初始化 SQLite 数据库，保存和查询 Agent 运行记录及工具调用事件。
+
 import sqlite3
 import json
 
