@@ -7,9 +7,10 @@ from uuid import uuid4
 
 from .agent import run_agent_async
 from .database import create_run, finish_run, init_db
+from .events import EventEmitter, emit_event
 
 # 生成 run_id、创建记录、统计耗时、更新状态
-async def execute_agent(user_input: str) -> dict:
+async def execute_agent(user_input: str, on_event: EventEmitter | None = None) -> dict:
 
     # TODO 1：生成唯一的 run_id
     run_id = str(uuid4())
@@ -24,10 +25,17 @@ async def execute_agent(user_input: str) -> dict:
         run_id,
         user_input
     )
+    # 发送运行开始事件
+    await emit_event(
+        on_event,
+        "run_started",
+        run_id=run_id,
+        status="running"
+    )
 
     try:
         # TODO 4：执行 Agent
-        answer = await run_agent_async(user_input, run_id)
+        answer = await run_agent_async(user_input, run_id, on_event)
 
         # TODO 5：计算执行耗时（毫秒）
         duration_ms = int((time.perf_counter() - start_time) * 1000)

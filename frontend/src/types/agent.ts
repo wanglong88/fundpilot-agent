@@ -11,14 +11,18 @@ export interface AgentRun {
   created_at: string
 }
 
-export interface ToolEvent {
-  id: number
-  run_id: string
-  round_no: number
+export interface ToolTraceEntry {
+  round_no: number | null
   tool_call_id: string
   tool_name: string
-  arguments: string
-  result: string
+  arguments: string | null
+  result: string | null
+  status: RunStatus
+}
+
+export interface ToolEvent extends ToolTraceEntry {
+  id: number
+  run_id: string
   status: 'success' | 'failed'
 }
 

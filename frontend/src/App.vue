@@ -1,20 +1,22 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { askAgent, getRunDetail, getRuns } from './api/agent'
+import { askAgentStream, getRunDetail, getRuns, type AgentStreamEvent } from './api/agent'
 import AgentChat from './components/AgentChat.vue'
 import RunHistory from './components/RunHistory.vue'
 import ToolTrace from './components/ToolTrace.vue'
-import type { AgentRun, AskResponse, RunDetail } from './types/agent'
+import type { AgentRun, RunDetail, ToolTraceEntry } from './types/agent'
 
 interface Submission {
   question: string
-  response?: AskResponse
+  runId: string | null
+  answer: string
 }
 
 const runs = ref<AgentRun[]>([])
 const selectedRunId = ref<string | null>(null)
 const detail = ref<RunDetail | null>(null)
 const submission = ref<Submission | null>(null)
+const streamEvents = ref<AgentStreamEvent[]>([])
 const draft = ref('')
 const sending = ref(false)
 const loadingRuns = ref(false)
@@ -30,13 +32,48 @@ const selectedRun = computed(() =>
   detail.value?.run ?? runs.value.find((run) => run.run_id === selectedRunId.value),
 )
 const visibleSubmission = computed(() => {
-  return !selectedRunId.value || selectedRunId.value === submission.value?.response?.run_id
+  return !selectedRunId.value || selectedRunId.value === submission.value?.runId
     ? submission.value
     : null
 })
+const activeRunId = computed(() => selectedRunId.value ?? visibleSubmission.value?.runId ?? null)
 const question = computed(() => selectedRun.value?.user_input ?? visibleSubmission.value?.question ?? '')
-const answer = computed(() => selectedRun.value?.answer ?? visibleSubmission.value?.response?.answer ?? '')
-const awaitingAnswer = computed(() => sending.value && !selectedRunId.value)
+const answer = computed(() => visibleSubmission.value?.answer || selectedRun.value?.answer || '')
+const awaitingAnswer = computed(() => sending.value && !!visibleSubmission.value)
+const progress = computed(() => {
+  const event = streamEvents.value.at(-1)
+  if (event?.type === 'model_started' && typeof event.data.round_no === 'number') {
+    return `模型正在执行第 ${event.data.round_no} 轮推理…`
+  }
+  if (event?.type === 'tool_started' && typeof event.data.tool_name === 'string') {
+    return `正在调用 ${event.data.tool_name}…`
+  }
+  return 'Agent 正在处理你的问题…'
+})
+
+const liveTools = computed(() => {
+  const tools = new Map<string, ToolTraceEntry>()
+  for (const { type, data } of streamEvents.value) {
+    if (type !== 'tool_started' && type !== 'tool_finished' && type !== 'tool_failed') continue
+    const id = data.tool_call_id
+    if (typeof id !== 'string') continue
+
+    const previous = tools.get(id)
+    tools.set(id, {
+      tool_call_id: id,
+      tool_name: typeof data.tool_name === 'string' ? data.tool_name : previous?.tool_name ?? '',
+      round_no: typeof data.round_no === 'number' ? data.round_no : previous?.round_no ?? null,
+      arguments: null,
+      result: type === 'tool_failed'
+        ? JSON.stringify({ error_type: data.error_type })
+        : type === 'tool_finished' ? JSON.stringify(data.result) ?? null : null,
+      status: type === 'tool_started' ? 'running' : type === 'tool_finished' ? 'success' : 'failed',
+    })
+  }
+  return [...tools.values()]
+})
+
+const toolEvents = computed(() => detail.value?.tool_events ?? (visibleSubmission.value ? liveTools.value : []))
 
 function errorMessage(error: unknown, fallback: string) {
   return error instanceof Error && error.message && !(error instanceof TypeError)
@@ -63,6 +100,10 @@ async function refreshRuns() {
 }
 
 async function selectRun(runId: string) {
+  if (sending.value && runId === submission.value?.runId) {
+    resetSelection()
+    return
+  }
   const request = ++detailRequest
   selectedRunId.value = runId
   detail.value = null
@@ -93,26 +134,47 @@ function startNewTask() {
   resetSelection()
   draft.value = ''
   submission.value = null
+  streamEvents.value = []
   askError.value = ''
   chat.value?.focusInput()
 }
 
 async function sendQuestion(message: string) {
-  if (sending.value) return
+  const question = message.trim()
+  if (sending.value || !question) return
   resetSelection()
-  submission.value = { question: message }
+  submission.value = { question, runId: null, answer: '' }
+  streamEvents.value = []
   askError.value = ''
   draft.value = ''
   sending.value = true
   try {
-    const response = await askAgent(message)
-    submission.value = { question: message, response }
-    if (!selectedRunId.value) void selectRun(response.run_id)
+    await askAgentStream(question, (event) => {
+      streamEvents.value.push(event)
+      const current = submission.value
+      if (!current) return
+
+      const { type, data } = event
+      switch (type) {
+        case 'run_started':
+          current.runId = typeof data.run_id === 'string' ? data.run_id : null
+          break
+        case 'run_completed':
+          if (typeof data.run_id === 'string') current.runId = data.run_id
+          current.answer = typeof data.answer === 'string' ? data.answer : ''
+          break
+        case 'run_failed':
+          askError.value = typeof data.message === 'string' ? data.message : '执行失败'
+          break
+      }
+    })
   } catch (error) {
-    askError.value = errorMessage(error, '无法连接到基金助手，请检查后端服务后重试。')
-    draft.value = message
+    askError.value ||= errorMessage(error, '无法连接到基金助手，请检查后端服务后重试。')
   } finally {
     sending.value = false
+    if (askError.value) draft.value = question
+    const runId = visibleSubmission.value?.runId
+    if (runId) void selectRun(runId)
     void refreshRuns()
   }
 }
@@ -142,7 +204,7 @@ onMounted(refreshRuns)
 
       <RunHistory
         :runs="runs"
-        :selected-run-id="selectedRunId"
+        :selected-run-id="activeRunId"
         :loading="loadingRuns"
         :error="runsError"
         @select="selectRun"
@@ -169,14 +231,15 @@ onMounted(refreshRuns)
           :loading-detail="loadingDetail"
           :sending="sending"
           :awaiting-answer="awaitingAnswer"
+          :progress="progress"
           :error="askError"
           @send="sendQuestion"
         />
         <ToolTrace
           id="tool-trace"
           :run="selectedRun"
-          :run-id="selectedRunId"
-          :events="detail?.tool_events ?? []"
+          :run-id="activeRunId"
+          :events="toolEvents"
           :loading="loadingDetail"
           :awaiting-answer="awaitingAnswer"
           :error="detailError"

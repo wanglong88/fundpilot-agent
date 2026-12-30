@@ -15,6 +15,8 @@ from openai import (
 from .agent import run_agent_async
 from .database import get_run, get_tool_events, init_db, select_all_agent_runs
 from .service import execute_agent
+from contextlib import suppress
+from fastapi.responses import StreamingResponse
 
 
 @asynccontextmanager
@@ -28,6 +30,7 @@ app = FastAPI(lifespan=lifespan)
 class AskRequest(BaseModel):
     message: str = Field(min_length=1)
 
+# 执行 Agent
 @app.post("/ask")
 async def ask(request: AskRequest):
     try:
@@ -62,12 +65,12 @@ async def ask(request: AskRequest):
         
         
         
-        
+# 查询历史记录
 @app.get("/runs")
 async def list_runs():
     return await asyncio.to_thread(select_all_agent_runs)
 
-
+# 查询运行详情
 @app.get("/runs/{run_id}")
 async def run_detail(run_id: str):
 
@@ -89,3 +92,80 @@ async def run_detail(run_id: str):
         "tool_events": tool_events
     }
     
+
+import json
+from fastapi.responses import StreamingResponse
+
+
+def format_sse(event: str, data: dict) -> str:
+    return (
+        f"event: {event}\n"
+        f"data: {json.dumps(data, ensure_ascii=False)}\n\n"
+    )
+
+@app.post("/ask/stream")
+async def ask_stream(request: AskRequest):
+
+    queue = asyncio.Queue()
+
+    # 将事件放入队列
+    async def on_event(event_type: str, data: dict):
+        await queue.put((event_type, data))
+
+    # 生产者：执行 Agent
+    async def producer():
+        try:
+            result = await execute_agent(
+                request.message,
+                on_event=on_event
+            )
+
+            await on_event(
+                "run_completed",
+                result
+            )
+
+        except Exception as e:
+            await on_event(
+                "run_failed",
+                {
+                    "error_type": type(e).__name__,
+                    "message": "Agent 执行失败"
+                }
+            )
+
+        finally:
+            # 通知消费者结束
+            await queue.put(None)
+
+    # 消费者：读取队列并发送 SSE
+    async def event_generator():
+
+        task = asyncio.create_task(producer())
+
+        try:
+            while True:
+                item = await queue.get()
+
+                if item is None:
+                    break
+
+                event_type, data = item
+
+                yield format_sse(event_type, data)
+
+        finally:
+            if not task.done():
+                task.cancel()
+
+            with suppress(asyncio.CancelledError):
+                await task
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no"
+        }
+    )

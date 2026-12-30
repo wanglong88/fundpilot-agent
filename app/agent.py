@@ -8,6 +8,7 @@ from app.schemas import FundArgs
 from .database import record_tool_event
 import asyncio
 import logging
+from app.events import emit_event, EventEmitter
 
 logger = logging.getLogger(__name__)
 
@@ -136,7 +137,8 @@ def run_agent2(user_input: str) -> str:
 
 async def run_agent_async(
     user_input: str,
-    run_id: str | None = None
+    run_id: str | None = None,
+    on_event: EventEmitter | None = None
 ) -> str:
 
     # 1. 初始化消息
@@ -162,8 +164,24 @@ async def run_agent_async(
     for round_index in range(max_tool_rounds + 1):
 
         print(f"第 {round_index + 1} 次模型请求")
+        
+        # 发送模型开始事件
+        await emit_event(
+            on_event,
+            "model_started",
+            run_id=run_id,
+            round_no=round_index + 1
+        )
 
         response = await call_model_with_tools_async(messages)
+        # 发送模型结束事件
+        await emit_event(
+            on_event,
+            "model_finished",
+            run_id=run_id,
+            round_no=round_index + 1,
+            tool_count=len(response.tool_calls or [])
+        )
 
         # 3. 模型不再请求工具，结束任务
         if not response.tool_calls:
@@ -211,7 +229,14 @@ async def run_agent_async(
                 validated_args = FundArgs.model_validate(
                     tool_args
                 )
-
+                await emit_event(
+                    on_event,
+                    "tool_started",
+                    run_id=run_id,
+                    round_no=round_index + 1,
+                    tool_call_id=tool_call.id,
+                    tool_name=tool_name
+                )
                 # 10. 执行工具
                 result = TOOL_REGISTRY[tool_name](
                     **validated_args.model_dump()
@@ -240,6 +265,14 @@ async def run_agent_async(
                             }),
                             status="failed"
                         )
+                        await emit_event(
+                            on_event,
+                            "tool_failed",
+                            run_id=run_id,
+                            tool_call_id=tool_call.id,
+                            tool_name=tool_name,
+                            error_type=type(e).__name__
+                        )
                     except Exception as db_error:
                         logger.error(
                             "工具异常记录写入失败: %s",
@@ -259,6 +292,16 @@ async def run_agent_async(
                     tool_name=tool_name,
                     arguments=arguments_json,
                     result=result_json,
+                    status="success"
+                )
+                await emit_event(
+                    on_event,
+                    "tool_finished",
+                    run_id=run_id,
+                    round_no=round_index + 1,
+                    tool_call_id=tool_call.id,
+                    tool_name=tool_name,
+                    result=result,
                     status="success"
                 )
 

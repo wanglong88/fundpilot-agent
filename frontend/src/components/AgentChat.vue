@@ -9,6 +9,7 @@ const props = defineProps<{
   loadingDetail: boolean
   sending: boolean
   awaitingAnswer: boolean
+  progress: string
   error: string
 }>()
 const emit = defineEmits<{ send: [message: string] }>()
@@ -88,7 +89,7 @@ defineExpose({ focusInput })
             <p v-if="answer">{{ answer }}</p>
             <p v-else-if="awaitingAnswer || loadingDetail" class="inline-state" role="status">
               <span class="spinner" aria-hidden="true"></span>
-              {{ awaitingAnswer ? 'Agent 正在处理你的问题…' : '正在加载回答…' }}
+              {{ awaitingAnswer ? progress : '正在加载回答…' }}
             </p>
             <p v-else-if="run?.status === 'failed'" class="message-error">
               任务执行失败<span v-if="run.error_type"> · {{ run.error_type }}</span>
