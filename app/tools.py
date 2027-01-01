@@ -61,7 +61,6 @@ def search_fund_documents(
 
     # 获取文档向量索引
     indexed_chunks = get_rag_index()
-    print('indexed_chunks:',indexed_chunks)
     # 执行语义检索
     results = semantic_search(
         indexed_chunks,

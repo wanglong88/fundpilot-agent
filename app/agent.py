@@ -9,6 +9,7 @@ from .database import record_tool_event
 import asyncio
 import logging
 from app.events import emit_event, EventEmitter
+from .rag import validate_citations
 
 logger = logging.getLogger(__name__)
 
@@ -158,6 +159,9 @@ async def run_agent_async(
             你是基金信息查询助手。
             根据用户需求选择合适的工具。
             缺少基金代码时，要求用户补充。
+            引用文档证据时，必须严格使用 [A1]、[A2] 等格式。
+            禁止使用“证据编号：A1”等其他引用格式。
+            结构化数据查询工具的结果不需要文档引用。
             以工具返回结果为准，不得编造数据。
             工具使用规则：
                 1. 查询基金基本信息时，使用 lookup_fund。
@@ -176,7 +180,8 @@ async def run_agent_async(
     ]
 
     max_tool_rounds = 3
-
+    rag_used = False
+    rag_evidence = []
     # 2. Agent Loop
     for round_index in range(max_tool_rounds + 1):
 
@@ -205,7 +210,14 @@ async def run_agent_async(
 
             if not response.content or not response.content.strip():
                 raise ValueError("模型未返回有效回答")
-
+            if rag_used:
+                validation = validate_citations(
+                    response.content,
+                    rag_evidence
+                )
+                print('看看validation:',validation)
+                if not validation["valid"]:
+                    raise ValueError("RAG 证据引用校验失败")
             return response.content
 
         # 4. 检查最大工具调用轮数
@@ -259,6 +271,9 @@ async def run_agent_async(
                     TOOL_REGISTRY[tool_name],
                     **validated_args.model_dump()
                 )
+                if tool_name == "search_fund_documents":
+                    rag_used = True
+                    rag_evidence.extend(result.get("data", []))
 
                 # 11. 序列化工具执行结果
                 result_json = json.dumps(

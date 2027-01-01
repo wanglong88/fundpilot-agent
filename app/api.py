@@ -1,6 +1,7 @@
 # 提供 FastAPI 接口，处理基金问答、运行记录和工具调用详情查询。
 
 import asyncio
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
@@ -17,6 +18,9 @@ from .database import get_run, get_tool_events, init_db, select_all_agent_runs
 from .service import execute_agent
 from contextlib import suppress
 from fastapi.responses import StreamingResponse
+
+
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
@@ -55,8 +59,8 @@ async def ask(request: AskRequest):
             detail="模型请求异常"
         )
 
-    except Exception as e:
-        print(f"处理请求时出错: {type(e).__name__}")
+    except Exception:
+        logger.exception("处理 /ask 请求时出错")
 
         raise HTTPException(
             status_code=500,
