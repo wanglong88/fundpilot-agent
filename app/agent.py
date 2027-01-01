@@ -4,7 +4,7 @@ import json
 
 from .llm import call_model_with_tools, call_model_with_tools_async
 import app.tools as tools
-from app.schemas import FundArgs, SearchFundDocumentsArgs
+from app.schemas import FundArgs, SearchFundDocumentsArgs,CompareFundFeesArgs
 from .database import record_tool_event
 import asyncio
 import logging
@@ -72,13 +72,15 @@ class AgentLoopLimitError(Exception):
 TOOL_REGISTRY = {
     "lookup_fund": tools.lookup_fund,
     "get_fee": tools.get_fee,
-    "search_fund_documents": tools.search_fund_documents
+    "search_fund_documents": tools.search_fund_documents,
+    "compare_fund_fees": tools.compare_fund_fees,
 }
 
 TOOL_ARG_SCHEMAS = {
     "lookup_fund": FundArgs,
     "get_fee": FundArgs,
-    "search_fund_documents": SearchFundDocumentsArgs
+    "search_fund_documents": SearchFundDocumentsArgs,
+    "compare_fund_fees": CompareFundFeesArgs,
 }
 
 # Agent Loop 多轮工具调用
@@ -162,6 +164,13 @@ async def run_agent_async(
             引用文档证据时，必须严格使用 [A1]、[A2] 等格式。
             禁止使用“证据编号：A1”等其他引用格式。
             结构化数据查询工具的结果不需要文档引用。
+            
+            当用户要求比较多只基金的同类费率时，调用 compare_fund_fees 工具。
+            直接使用工具返回的比较结论，不得自行计算。
+            费率差异 difference 表示最高与最低费率相差的百分点。
+            证据不足时，禁止给出比较结论，遵循已有的标准拒答规则。
+            回答中的事实结论必须引用对应的证据编号。
+            
             以工具返回结果为准，不得编造数据。
             工具使用规则：
                 1. 查询基金基本信息时，使用 lookup_fund。
@@ -275,11 +284,21 @@ async def run_agent_async(
                     rag_used = True
                     rag_evidence.extend(result.get("data", []))
 
+                if tool_name == "compare_fund_fees":
+                    rag_used = True
+                    if result["status"] == "SUCCESS":
+                        for fee in result["fees"].values():
+                            rag_evidence.extend(
+                                fee.get("evidence", [])
+                            )   
+                
                 # 11. 序列化工具执行结果
                 result_json = json.dumps(
                     result,
-                    ensure_ascii=False
+                    ensure_ascii=False,
+                    default=json_serializer
                 )
+                result = json.loads(result_json)
 
             except Exception as e:
 
@@ -348,4 +367,16 @@ async def run_agent_async(
     # 15. 达到最大工具调用轮数
     raise AgentLoopLimitError(
         "已达到最大工具调用轮数，任务未完成"
+    )
+
+
+from decimal import Decimal
+
+
+def json_serializer(obj):
+    if isinstance(obj, Decimal):
+        return str(obj)
+
+    raise TypeError(
+        f"Unsupported type: {type(obj).__name__}"
     )

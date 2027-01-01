@@ -94,7 +94,33 @@ TOOLS = [
                 "required": ["fund_code", "query"]
             }
         }
+    },
+    {
+    "type": "function",
+    "function": {
+        "name": "compare_fund_fees",
+        "description": "根据现行基金文档比较多只基金的同类费率",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "fund_codes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "需要比较的基金代码列表"
+                },
+                "fee_name": {
+                    "type": "string",
+                    "enum": ["管理费", "托管费"],
+                    "description": "需要比较的费率类型"
+                }
+            },
+            "required": ["fund_codes", "fee_name"],
+            "additionalProperties": False
+        }
     }
+}
 ]
 
 # 调用大模型，提供工具定义
