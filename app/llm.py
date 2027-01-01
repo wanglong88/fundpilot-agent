@@ -70,6 +70,31 @@ TOOLS = [
             }
         }
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_fund_documents",
+            "description": "检索基金合同、赎回规则及指定版本的文档条款",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "fund_code": {
+                        "type": "string",
+                        "description": "用户提供的基金代码"
+                    },
+                    "query": {
+                        "type": "string",
+                        "description": "需要检索的具体问题"
+                    },
+                    "version": {
+                        "type": "string",
+                        "description": "明确指定的文档版本，如v1。不提供则查询现行版本"
+                    }
+                },
+                "required": ["fund_code", "query"]
+            }
+        }
+    }
 ]
 
 # 调用大模型，提供工具定义
