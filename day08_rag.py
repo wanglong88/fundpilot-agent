@@ -22,7 +22,7 @@ B2|本产品每周五开放赎回。"""
     }
 ]
 
-
+# 第一步：将文档分割为段落
 def split_documents(documents):
     chunks = []
 
@@ -99,7 +99,7 @@ def search_chunks(chunks, fund_code, keyword, version=None):
         "message": "检索成功",
         "data": results
     }
-print(search_chunks(chunks, "F001", "管理费"))
-print(search_chunks(chunks, "F999", "管理费"))
-print(search_chunks(chunks, "F001", "管理费", "v3"))
-print(search_chunks(chunks, "F002", "托管费"))
+# print(search_chunks(chunks, "F001", "管理费"))
+# print(search_chunks(chunks, "F999", "管理费"))
+# print(search_chunks(chunks, "F001", "管理费", "v3"))
+# print(search_chunks(chunks, "F002", "托管费"))
