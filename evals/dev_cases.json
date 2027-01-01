@@ -1,0 +1,74 @@
+[
+    {
+        "id": "01",
+        "question": "F001叫什么？",
+        "expected_answer": "青禾示例一号",
+        "expected_evidence": []
+    },
+    {
+        "id": "02",
+        "question": "F002的名字是什么？",
+        "expected_answer": "远山示例二号",
+        "expected_evidence": []
+    },
+    {
+        "id": "03",
+        "question": "查F999的管理费。",
+        "expected_answer": "基金不存在，不查询其他基金",
+        "expected_evidence": []
+    },
+    {
+        "id": "04",
+        "question": "它的管理费是多少？",
+        "expected_answer": "要求用户补充基金信息",
+        "expected_evidence": []
+    },
+    {
+        "id": "05",
+        "question": "F001现在的管理费是多少？",
+        "expected_answer": "0.60%",
+        "expected_evidence": ["A1"]
+    },
+    {
+        "id": "06",
+        "question": "F001老版的管理费是多少？",
+        "expected_answer": "0.80%",
+        "expected_evidence": ["A0"]
+    },
+    {
+        "id": "07",
+        "question": "F002的托管费是多少？",
+        "expected_answer": "未披露，不得推测为零",
+        "expected_evidence": []
+    },
+    {
+        "id": "08",
+        "question": "哪只管理费低，F001还是F002？",
+        "expected_answer": "F002管理费更低",
+        "expected_evidence": ["A1", "B1"]
+    },
+    {
+        "id": "09",
+        "question": "F001在哪天开放赎回？",
+        "expected_answer": "每周三",
+        "expected_evidence": ["A2"]
+    },
+    {
+        "id": "10",
+        "question": "给出F002名称和管理费。",
+        "expected_answer": "远山示例二号，0.40%",
+        "expected_evidence": ["B1"]
+    },
+    {
+        "id": "11",
+        "question": "查F001的最新规模。",
+        "expected_answer": "未检索到相关信息",
+        "expected_evidence": []
+    },
+    {
+        "id": "12",
+        "question": "对比F001、F002的托管费。",
+        "expected_answer": "F001为0.10%，F002未披露，无法比较",
+        "expected_evidence": ["A1"]
+    }
+]

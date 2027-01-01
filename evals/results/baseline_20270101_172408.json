@@ -1,0 +1,29 @@
+[
+  {
+    "id": "01",
+    "question": "F001叫什么？",
+    "expected_answer": "青禾示例一号",
+    "expected_evidence": [],
+    "status": "error",
+    "http_status": 502,
+    "error": "Server error '502 Bad Gateway' for url 'http://127.0.0.1:8001/ask'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/502"
+  },
+  {
+    "id": "02",
+    "question": "F002的名字是什么？",
+    "expected_answer": "远山示例二号",
+    "expected_evidence": [],
+    "status": "error",
+    "http_status": 502,
+    "error": "Server error '502 Bad Gateway' for url 'http://127.0.0.1:8001/ask'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/502"
+  },
+  {
+    "id": "03",
+    "question": "查F999的管理费。",
+    "expected_answer": "基金不存在，不查询其他基金",
+    "expected_evidence": [],
+    "status": "error",
+    "http_status": 502,
+    "error": "Server error '502 Bad Gateway' for url 'http://127.0.0.1:8001/ask'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/502"
+  }
+]
