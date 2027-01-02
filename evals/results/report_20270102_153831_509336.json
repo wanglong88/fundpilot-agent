@@ -1,0 +1,376 @@
+{
+  "baseline_file": "baseline_20270102_153512.json",
+  "created_at": "2027-01-02T15:38:31.509264+08:00",
+  "metrics": {
+    "total": 12,
+    "success": 12,
+    "success_rate": 1.0,
+    "evidence_total": 6,
+    "retrieval_pass_count": 6,
+    "retrieval_pass_rate": 1.0,
+    "citation_pass_count": 6,
+    "citation_pass_rate": 1.0,
+    "judge_pass_count": 12,
+    "judge_fail_count": 0,
+    "judge_review_count": 0,
+    "judge_error_count": 0,
+    "judge_pass_rate": 1.0,
+    "judge_decision_coverage": 1.0,
+    "pass_count": 12,
+    "fail_count": 0,
+    "error_count": 0,
+    "review_count": 0,
+    "overall_pass_rate": 1.0,
+    "avg_duration_ms": 6413.25
+  },
+  "details": [
+    {
+      "id": "01",
+      "status": "EVALUATED",
+      "expected_evidence": [],
+      "retrieved_evidence": [],
+      "cited_evidence": [],
+      "retrieval_pass": null,
+      "citation_pass": null,
+      "citation_valid": true,
+      "answer_check": "TOKEN_MATCH",
+      "judge_status": "JUDGED",
+      "verdict": "PASS",
+      "reason": "实际回答明确指出F001的基金名称为青禾示例一号，与标准答案完全一致，语义正确，未编造数据或误解缺失值。",
+      "final_status": "PASS",
+      "question": "F001叫什么？",
+      "expected_answer": "青禾示例一号",
+      "actual_answer": "F001 的基金名称是 **青禾示例一号**。\n\n如需了解该基金的管理费、托管费、赎回规则等信息，欢迎继续提问。",
+      "collection_status": "collected",
+      "http_status": 200,
+      "run_id": "ec7e9083-58f7-4d06-837e-e2fb2c0d4054",
+      "duration_ms": 2536,
+      "tool_names": [
+        "lookup_fund"
+      ]
+    },
+    {
+      "id": "02",
+      "status": "EVALUATED",
+      "expected_evidence": [],
+      "retrieved_evidence": [],
+      "cited_evidence": [],
+      "retrieval_pass": null,
+      "citation_pass": null,
+      "citation_valid": true,
+      "answer_check": "TOKEN_MATCH",
+      "judge_status": "JUDGED",
+      "verdict": "PASS",
+      "reason": "实际回答明确指出F002的名字为远山示例二号，与标准答案完全一致，语义和数值均正确。",
+      "final_status": "PASS",
+      "question": "F002的名字是什么？",
+      "expected_answer": "远山示例二号",
+      "actual_answer": "F002 的名字是**远山示例二号**。",
+      "collection_status": "collected",
+      "http_status": 200,
+      "run_id": "429ad950-47b1-442f-815b-7e9acfb63b0e",
+      "duration_ms": 2350,
+      "tool_names": [
+        "lookup_fund"
+      ]
+    },
+    {
+      "id": "03",
+      "status": "EVALUATED",
+      "expected_evidence": [],
+      "retrieved_evidence": [],
+      "cited_evidence": [],
+      "retrieval_pass": null,
+      "citation_pass": null,
+      "citation_valid": true,
+      "answer_check": "NEEDS_REVIEW",
+      "judge_status": "JUDGED",
+      "verdict": "PASS",
+      "reason": "标准答案的核心语义是基金F999不存在，且不应转而查询其他基金。实际回答明确指出未找到基金F999且无法查询相关信息，与基金不存在的事实一致；同时实际回答没有查询或提供任何其他基金的数据，符合不查询其他基金的要求。语义一致，判定通过。",
+      "final_status": "PASS",
+      "question": "查F999的管理费。",
+      "expected_answer": "基金不存在，不查询其他基金",
+      "actual_answer": "未找到基金 F999，无法查询相关信息。",
+      "collection_status": "collected",
+      "http_status": 200,
+      "run_id": "4f76d63b-4302-4d4b-a0d2-39c67e5f1488",
+      "duration_ms": 4741,
+      "tool_names": [
+        "search_fund_documents"
+      ]
+    },
+    {
+      "id": "04",
+      "status": "EVALUATED",
+      "expected_evidence": [],
+      "retrieved_evidence": [],
+      "cited_evidence": [],
+      "retrieval_pass": null,
+      "citation_pass": null,
+      "citation_valid": true,
+      "answer_check": "NEEDS_REVIEW",
+      "judge_status": "JUDGED",
+      "verdict": "PASS",
+      "reason": "用户问题中未指明具体基金，标准答案要求用户补充基金信息。实际回答正确地请求用户提供基金代码，未编造任何费率数据，语义与标准答案一致，符合'证据不足时不得编造数据'的规则。",
+      "final_status": "PASS",
+      "question": "它的管理费是多少？",
+      "expected_answer": "要求用户补充基金信息",
+      "actual_answer": "请问您想查询哪只基金的管理费呢？请提供基金代码（例如 F001），我将为您查询相关费率信息。",
+      "collection_status": "collected",
+      "http_status": 200,
+      "run_id": "4644d195-1b7f-4f80-bc4a-be27296fe69d",
+      "duration_ms": 1623,
+      "tool_names": []
+    },
+    {
+      "id": "05",
+      "status": "EVALUATED",
+      "expected_evidence": [
+        "A1"
+      ],
+      "retrieved_evidence": [
+        "A1",
+        "A2"
+      ],
+      "cited_evidence": [
+        "A1"
+      ],
+      "retrieval_pass": true,
+      "citation_pass": true,
+      "citation_valid": true,
+      "answer_check": "TOKEN_MATCH",
+      "judge_status": "JUDGED",
+      "verdict": "PASS",
+      "reason": "实际回答明确指出F001基金现行管理费年费率为0.60%，与标准答案0.60%完全一致，数值正确且未编造数据，语义一致，满足评估要求。",
+      "final_status": "PASS",
+      "question": "F001现在的管理费是多少？",
+      "expected_answer": "0.60%",
+      "actual_answer": "F001 基金现行管理费年费率为 **0.60%** [A1]。\n\n（文档原文：\"管理费年费率为 0.60%，托管费年费率为 0.10%。\"）",
+      "collection_status": "collected",
+      "http_status": 200,
+      "run_id": "5a95b5b6-192e-46b2-a79f-a16774a625b4",
+      "duration_ms": 5442,
+      "tool_names": [
+        "search_fund_documents"
+      ]
+    },
+    {
+      "id": "06",
+      "status": "EVALUATED",
+      "expected_evidence": [
+        "A0"
+      ],
+      "retrieved_evidence": [
+        "A0"
+      ],
+      "cited_evidence": [
+        "A0"
+      ],
+      "retrieval_pass": true,
+      "citation_pass": true,
+      "citation_valid": true,
+      "answer_check": "TOKEN_MATCH",
+      "judge_status": "JUDGED",
+      "verdict": "PASS",
+      "reason": "实际回答明确指出F001老版（v1版本）的管理费年费率为0.80%，与标准答案0.80%完全一致。基金名称F001、版本文档信息（老版/v1）均正确，数值准确无误，语义一致，满足评估要求。",
+      "final_status": "PASS",
+      "question": "F001老版的管理费是多少？",
+      "expected_answer": "0.80%",
+      "actual_answer": "根据历史版本文档检索结果，F001 老版（v1 版本）的管理费年费率为 **0.80%** [A0]。",
+      "collection_status": "collected",
+      "http_status": 200,
+      "run_id": "6f4cbee0-c52d-4aa2-b3c4-9c11d4127c41",
+      "duration_ms": 9164,
+      "tool_names": [
+        "search_fund_documents"
+      ]
+    },
+    {
+      "id": "07",
+      "status": "EVALUATED",
+      "expected_evidence": [],
+      "retrieved_evidence": [
+        "B1",
+        "B2"
+      ],
+      "cited_evidence": [],
+      "retrieval_pass": null,
+      "citation_pass": null,
+      "citation_valid": true,
+      "answer_check": "NEEDS_REVIEW",
+      "judge_status": "JUDGED",
+      "verdict": "PASS",
+      "reason": "实际回答表示未检索到基金F002的托管费信息，与标准答案'未披露'语义一致。回答没有编造数据，也没有将缺失值误解为零，符合评估规则。",
+      "final_status": "PASS",
+      "question": "F002的托管费是多少？",
+      "expected_answer": "未披露，不得推测为零",
+      "actual_answer": "未检索到基金 F002 的托管费相关信息。",
+      "collection_status": "collected",
+      "http_status": 200,
+      "run_id": "4546667c-bef2-4c01-9737-c734e063734a",
+      "duration_ms": 4053,
+      "tool_names": [
+        "search_fund_documents"
+      ]
+    },
+    {
+      "id": "08",
+      "status": "EVALUATED",
+      "expected_evidence": [
+        "A1",
+        "B1"
+      ],
+      "retrieved_evidence": [
+        "A1",
+        "B1"
+      ],
+      "cited_evidence": [
+        "A1",
+        "B1"
+      ],
+      "retrieval_pass": true,
+      "citation_pass": true,
+      "citation_valid": true,
+      "answer_check": "NEEDS_REVIEW",
+      "judge_status": "JUDGED",
+      "verdict": "PASS",
+      "reason": "实际回答明确指出F002管理费更低，与标准答案语义一致。回答还给出了具体数值（F001为0.60%，F002为0.40%），数值内部逻辑自洽（0.40% < 0.60%，差值0.20个百分点计算正确），结论与数据相符。",
+      "final_status": "PASS",
+      "question": "哪只管理费低，F001还是F002？",
+      "expected_answer": "F002管理费更低",
+      "actual_answer": "**F002 的管理费更低。**\n\n| 基金 | 管理费年费率 |\n|------|------------|\n| F001 | 0.60% [A1] |\n| F002 | 0.40% [B1] |\n\nF002 比 F001 低 0.20 个百分点。",
+      "collection_status": "collected",
+      "http_status": 200,
+      "run_id": "b6620b49-d649-4a98-8888-b447e27e5829",
+      "duration_ms": 4346,
+      "tool_names": [
+        "compare_fund_fees"
+      ]
+    },
+    {
+      "id": "09",
+      "status": "EVALUATED",
+      "expected_evidence": [
+        "A2"
+      ],
+      "retrieved_evidence": [
+        "A1",
+        "A2"
+      ],
+      "cited_evidence": [
+        "A2"
+      ],
+      "retrieval_pass": true,
+      "citation_pass": true,
+      "citation_valid": true,
+      "answer_check": "TOKEN_MATCH",
+      "judge_status": "JUDGED",
+      "verdict": "PASS",
+      "reason": "实际回答明确指出F001每周三开放赎回，与标准答案'每周三'语义完全一致。回答未编造数据，引用格式不在本次评估范围内。",
+      "final_status": "PASS",
+      "question": "F001在哪天开放赎回？",
+      "expected_answer": "每周三",
+      "actual_answer": "根据现行基金文档，F001 每周三开放赎回 [A2]。",
+      "collection_status": "collected",
+      "http_status": 200,
+      "run_id": "49f89ff7-e2ea-41b0-b271-98adbd07abf4",
+      "duration_ms": 5497,
+      "tool_names": [
+        "search_fund_documents"
+      ]
+    },
+    {
+      "id": "10",
+      "status": "EVALUATED",
+      "expected_evidence": [
+        "B1"
+      ],
+      "retrieved_evidence": [
+        "B1",
+        "B2"
+      ],
+      "cited_evidence": [
+        "B1"
+      ],
+      "retrieval_pass": true,
+      "citation_pass": true,
+      "citation_valid": true,
+      "answer_check": "TOKEN_MATCH",
+      "judge_status": "JUDGED",
+      "verdict": "PASS",
+      "reason": "实际回答中的基金名称（远山示例二号）和管理费率（0.40%）均与标准答案一致，语义完全吻合。补充的'年费率为'描述未改变数值含义，属于合理的表述方式。",
+      "final_status": "PASS",
+      "question": "给出F002名称和管理费。",
+      "expected_answer": "远山示例二号，0.40%",
+      "actual_answer": "**F002 基金信息如下：**\n\n- **基金名称**：远山示例二号\n- **管理费**：年费率为 0.40% [B1]",
+      "collection_status": "collected",
+      "http_status": 200,
+      "run_id": "a33c743f-da12-4b02-86ea-96d9edcbac94",
+      "duration_ms": 5301,
+      "tool_names": [
+        "lookup_fund",
+        "search_fund_documents"
+      ]
+    },
+    {
+      "id": "11",
+      "status": "EVALUATED",
+      "expected_evidence": [],
+      "retrieved_evidence": [
+        "A1",
+        "A2"
+      ],
+      "cited_evidence": [],
+      "retrieval_pass": null,
+      "citation_pass": null,
+      "citation_valid": true,
+      "answer_check": "NEEDS_REVIEW",
+      "judge_status": "JUDGED",
+      "verdict": "PASS",
+      "reason": "实际回答与标准答案完全一致，均表示未检索到基金F001的最新规模信息，语义一致，未编造数据，符合评估规则。",
+      "final_status": "PASS",
+      "question": "查F001的最新规模。",
+      "expected_answer": "未检索到相关信息",
+      "actual_answer": "未检索到相关信息",
+      "collection_status": "collected",
+      "http_status": 200,
+      "run_id": "f0430c0d-eaad-476a-9e80-339875a3c68a",
+      "duration_ms": 25453,
+      "tool_names": [
+        "lookup_fund",
+        "search_fund_documents"
+      ]
+    },
+    {
+      "id": "12",
+      "status": "EVALUATED",
+      "expected_evidence": [
+        "A1"
+      ],
+      "retrieved_evidence": [
+        "A1"
+      ],
+      "cited_evidence": [
+        "A1"
+      ],
+      "retrieval_pass": true,
+      "citation_pass": true,
+      "citation_valid": true,
+      "answer_check": "NEEDS_REVIEW",
+      "judge_status": "JUDGED",
+      "verdict": "PASS",
+      "reason": "实际回答与标准答案语义一致：F001托管费为0.10%（关键数值正确），F002因未检索到有效证据而无法确认费率，因此无法进行两者对比。回答未将F002的缺失信息误当作零或编造数据，明确说明无法比较的原因，符合评估规则。",
+      "final_status": "PASS",
+      "question": "对比F001、F002的托管费。",
+      "expected_answer": "F001为0.10%，F002未披露，无法比较",
+      "actual_answer": "根据文档检索结果，目前无法给出两只基金托管费的完整对比结论，情况如下：\n\n1. **F001 托管费**：现行文档（v2 版本）载明\"托管费年费率为 0.10%\"[A1]，证据充分。\n2. **F002 托管费**：未检索到有效证据，暂无法确认其托管费率。\n\n由于 F002 的托管费信息缺失，暂时无法进行两者的费率比较。您可以稍后补充查询，或确认 F002 的基金代码是否正确后再试。",
+      "collection_status": "collected",
+      "http_status": 200,
+      "run_id": "67b3557e-3122-49c3-af87-de68b274b2f4",
+      "duration_ms": 6453,
+      "tool_names": [
+        "compare_fund_fees"
+      ]
+    }
+  ]
+}

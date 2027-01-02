@@ -50,7 +50,8 @@ def get_rag_index():
 def search_fund_documents(
     fund_code: str,
     query: str,
-    version: str | None = None
+    version: str | None = None,
+    fee_name: str | None = None
 ) -> dict:
 
     if fund_code not in FUNDS:
@@ -59,20 +60,107 @@ def search_fund_documents(
             "data": []
         }
 
-    # 获取文档向量索引
-    indexed_chunks = get_rag_index()
-    # 执行语义检索
+    # 按基金代码筛选文档
+    fund_chunks = [
+        chunk for chunk in chunks
+        if chunk["fund_code"] == fund_code
+    ]
+
+    # 处理用户未明确指定版本号的历史查询
+    if version == "historical":
+
+        historical_versions = sorted({
+            chunk["version"]
+            for chunk in fund_chunks
+            if not chunk["is_current"]
+        })
+
+        if len(historical_versions) == 0:
+            return {
+                "status": "VERSION_NOT_FOUND",
+                "data": []
+            }
+
+        if len(historical_versions) > 1:
+            return {
+                "status": "VERSION_AMBIGUOUS",
+                "available_versions": historical_versions,
+                "data": []
+            }
+
+        version = historical_versions[0]
+
+    # 检查对应文档版本是否存在
+    version_chunks = [
+        chunk for chunk in fund_chunks
+        if (
+            chunk["is_current"] if version is None
+            else chunk["version"] == version
+        )
+    ]
+
+    if not version_chunks:
+        return {
+            "status": "VERSION_NOT_FOUND",
+            "data": []
+        }
+
+    # 复用已有语义检索能力
     results = semantic_search(
-        indexed_chunks,
+        get_rag_index(),
         query=query,
         fund_code=fund_code,
         version=version,
         top_k=3
     )
 
+    # 模型未传 fee_name 时，兼容原调用方式。
+    # 只有明确出现一种费率名称时才自动识别，避免擅自猜测。
+    if fee_name is None:
+        fee_names = [name for name in ("管理费", "托管费") if name in query]
+        if len(fee_names) == 1:
+            fee_name = fee_names[0]
+
+    # 非费率问题沿用原来的语义检索结果。
+    if fee_name is None:
+        return {
+            "status": "SUCCESS" if results else "NO_MATCH",
+            "data": results
+        }
+
+    # 检索候选和能够直接支持费率结论的证据是两回事。
+    # data 保留全部候选，供运行日志与评估器使用。
+    if not results:
+        return {
+            "status": "NO_MATCH",
+            "fee_name": fee_name,
+            "data": [],
+            "supporting_evidence": []
+        }
+
+    fee_result = extract_fee({"data": results}, fee_name)
+
+    if fee_result["status"] != "SUCCESS":
+        return {
+            "status": fee_result["status"],
+            "fee_name": fee_name,
+            "data": results,
+            "supporting_evidence": []
+        }
+
+    evidence_ids = {
+        chunk["chunk_id"] for chunk in fee_result["evidence"]
+    }
+
     return {
-        "status": "SUCCESS" if results else "NO_MATCH",
-        "data": results
+        "status": "SUCCESS",
+        "fee_name": fee_name,
+        "fee_value": str(fee_result["value"]),
+        "data": results,
+        "supporting_evidence": [
+            chunk for chunk in results
+            if chunk["chunk_id"] in evidence_ids
+        ]
     }
 
 # 检索基金文档证据
@@ -150,7 +238,7 @@ def compare_fund_fees(fund_codes: list[str], fee_name: str):
     fees = {}
 
     for fund_code, evidence in retrieval_results.items():
-        if evidence["status"] != "SUCCESS":
+        if evidence["status"] not in ("SUCCESS", "CONFLICT"):
             fees[fund_code] = {
                 "status": evidence["status"],
                 "value": None,

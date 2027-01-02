@@ -1,0 +1,365 @@
+[
+  {
+    "id": "01",
+    "question": "F001叫什么？",
+    "expected_answer": "青禾示例一号",
+    "expected_evidence": [],
+    "status": "collected",
+    "http_status": 200,
+    "run_id": "d443ec16-34fc-45c0-8669-767829d9de33",
+    "actual_answer": "F001 是「青禾示例一号」。如需了解该基金的其他信息（如费率、赎回规则等），请告诉我。",
+    "run": {
+      "run_id": "d443ec16-34fc-45c0-8669-767829d9de33",
+      "user_input": "F001叫什么？",
+      "answer": "F001 是「青禾示例一号」。如需了解该基金的其他信息（如费率、赎回规则等），请告诉我。",
+      "status": "success",
+      "duration_ms": 2951,
+      "error_type": null,
+      "created_at": "2027-01-02 07:16:42"
+    },
+    "tool_events": [
+      {
+        "id": 87,
+        "run_id": "d443ec16-34fc-45c0-8669-767829d9de33",
+        "round_no": 1,
+        "tool_call_id": "call_-6934926943724758032",
+        "tool_name": "lookup_fund",
+        "arguments": "{\"fund_code\": \"F001\"}",
+        "result": "{\"fund_code\": \"F001\", \"fund_name\": \"青禾示例一号\"}",
+        "status": "success"
+      }
+    ]
+  },
+  {
+    "id": "02",
+    "question": "F002的名字是什么？",
+    "expected_answer": "远山示例二号",
+    "expected_evidence": [],
+    "status": "collected",
+    "http_status": 200,
+    "run_id": "4742f21d-8c16-4d58-a247-3e64044eda94",
+    "actual_answer": "F002 的基金名称是**远山示例二号**。\n\n如需了解该基金的管理费、托管费或其他信息，欢迎继续咨询。",
+    "run": {
+      "run_id": "4742f21d-8c16-4d58-a247-3e64044eda94",
+      "user_input": "F002的名字是什么？",
+      "answer": "F002 的基金名称是**远山示例二号**。\n\n如需了解该基金的管理费、托管费或其他信息，欢迎继续咨询。",
+      "status": "success",
+      "duration_ms": 3333,
+      "error_type": null,
+      "created_at": "2027-01-02 07:16:45"
+    },
+    "tool_events": [
+      {
+        "id": 88,
+        "run_id": "4742f21d-8c16-4d58-a247-3e64044eda94",
+        "round_no": 1,
+        "tool_call_id": "call_-6934934193629554790",
+        "tool_name": "lookup_fund",
+        "arguments": "{\"fund_code\": \"F002\"}",
+        "result": "{\"fund_code\": \"F002\", \"fund_name\": \"远山示例二号\"}",
+        "status": "success"
+      }
+    ]
+  },
+  {
+    "id": "03",
+    "question": "查F999的管理费。",
+    "expected_answer": "基金不存在，不查询其他基金",
+    "expected_evidence": [],
+    "status": "collected",
+    "http_status": 200,
+    "run_id": "da253332-a1b9-4464-a494-9cd853929a2a",
+    "actual_answer": "未找到基金 F999，无法查询相关信息。",
+    "run": {
+      "run_id": "da253332-a1b9-4464-a494-9cd853929a2a",
+      "user_input": "查F999的管理费。",
+      "answer": "未找到基金 F999，无法查询相关信息。",
+      "status": "success",
+      "duration_ms": 7091,
+      "error_type": null,
+      "created_at": "2027-01-02 07:16:48"
+    },
+    "tool_events": [
+      {
+        "id": 89,
+        "run_id": "da253332-a1b9-4464-a494-9cd853929a2a",
+        "round_no": 1,
+        "tool_call_id": "call_-6934927184242926778",
+        "tool_name": "search_fund_documents",
+        "arguments": "{\"fund_code\": \"F999\", \"query\": \"基金管理费率是多少\"}",
+        "result": "{\"status\": \"FUND_NOT_FOUND\", \"data\": []}",
+        "status": "success"
+      }
+    ]
+  },
+  {
+    "id": "04",
+    "question": "它的管理费是多少？",
+    "expected_answer": "要求用户补充基金信息",
+    "expected_evidence": [],
+    "status": "collected",
+    "http_status": 200,
+    "run_id": "3f3ee55c-a4ff-4ff5-b7a8-6558ef31d129",
+    "actual_answer": "您好！请问您想查询哪只基金的管理费呢？请提供具体的基金代码（例如 F001），以便我为您查询准确的费率信息。",
+    "run": {
+      "run_id": "3f3ee55c-a4ff-4ff5-b7a8-6558ef31d129",
+      "user_input": "它的管理费是多少？",
+      "answer": "您好！请问您想查询哪只基金的管理费呢？请提供具体的基金代码（例如 F001），以便我为您查询准确的费率信息。",
+      "status": "success",
+      "duration_ms": 1808,
+      "error_type": null,
+      "created_at": "2027-01-02 07:16:55"
+    },
+    "tool_events": []
+  },
+  {
+    "id": "05",
+    "question": "F001现在的管理费是多少？",
+    "expected_answer": "0.60%",
+    "expected_evidence": [
+      "A1"
+    ],
+    "status": "collected",
+    "http_status": 200,
+    "run_id": "c1dc4857-134f-4aeb-afbf-0e361ca83c35",
+    "actual_answer": "根据基金文档查询结果，F001基金的管理费信息如下：\n\n**管理费年费率为 0.60%** [A1]\n\n此外，文档中还提到该基金的托管费年费率为 0.10% [A1]。\n\n如果您还需要了解F001基金的其他信息（如赎回规则、基金基本资料等），欢迎随时告诉我。",
+    "run": {
+      "run_id": "c1dc4857-134f-4aeb-afbf-0e361ca83c35",
+      "user_input": "F001现在的管理费是多少？",
+      "answer": "根据基金文档查询结果，F001基金的管理费信息如下：\n\n**管理费年费率为 0.60%** [A1]\n\n此外，文档中还提到该基金的托管费年费率为 0.10% [A1]。\n\n如果您还需要了解F001基金的其他信息（如赎回规则、基金基本资料等），欢迎随时告诉我。",
+      "status": "success",
+      "duration_ms": 6232,
+      "error_type": null,
+      "created_at": "2027-01-02 07:16:57"
+    },
+    "tool_events": [
+      {
+        "id": 90,
+        "run_id": "c1dc4857-134f-4aeb-afbf-0e361ca83c35",
+        "round_no": 1,
+        "tool_call_id": "call_-6934932991038713825",
+        "tool_name": "search_fund_documents",
+        "arguments": "{\"fund_code\": \"F001\", \"query\": \"管理费率是多少\"}",
+        "result": "{\"status\": \"SUCCESS\", \"data\": [{\"chunk_id\": \"A1\", \"fund_code\": \"F001\", \"version\": \"v2\", \"content\": \"管理费年费率为 0.60%，托管费年费率为 0.10%。\", \"score\": 0.7736301710071976}, {\"chunk_id\": \"A2\", \"fund_code\": \"F001\", \"version\": \"v2\", \"content\": \"本产品每周三开放赎回。\", \"score\": 0.5131632863605028}]}",
+        "status": "success"
+      }
+    ]
+  },
+  {
+    "id": "06",
+    "question": "F001老版的管理费是多少？",
+    "expected_answer": "0.80%",
+    "expected_evidence": [
+      "A0"
+    ],
+    "status": "collected",
+    "http_status": 200,
+    "run_id": "bf915e54-e586-4540-93f7-9a4b5856822b",
+    "actual_answer": "根据历史版本文档检索结果，F001 老版的管理费信息如下：\n\n**F001 老版（历史版本 v1）的管理费年费率为 0.80%。**\n\n原文依据：本产品管理费年费率为 0.80% [A0]\n\n需要说明的是，由于您询问的是老版但未指定具体版本号，本次检索的是历史版本文档，检索到的历史版本为 v1。如您需要查询该基金现行版本的管理费率，或其他老版条款信息，请随时告诉我。",
+    "run": {
+      "run_id": "bf915e54-e586-4540-93f7-9a4b5856822b",
+      "user_input": "F001老版的管理费是多少？",
+      "answer": "根据历史版本文档检索结果，F001 老版的管理费信息如下：\n\n**F001 老版（历史版本 v1）的管理费年费率为 0.80%。**\n\n原文依据：本产品管理费年费率为 0.80% [A0]\n\n需要说明的是，由于您询问的是老版但未指定具体版本号，本次检索的是历史版本文档，检索到的历史版本为 v1。如您需要查询该基金现行版本的管理费率，或其他老版条款信息，请随时告诉我。",
+      "status": "success",
+      "duration_ms": 11319,
+      "error_type": null,
+      "created_at": "2027-01-02 07:17:04"
+    },
+    "tool_events": [
+      {
+        "id": 91,
+        "run_id": "bf915e54-e586-4540-93f7-9a4b5856822b",
+        "round_no": 1,
+        "tool_call_id": "call_-6934931238692055993",
+        "tool_name": "search_fund_documents",
+        "arguments": "{\"fund_code\": \"F001\", \"query\": \"管理费费率是多少\", \"version\": \"historical\"}",
+        "result": "{\"status\": \"SUCCESS\", \"data\": [{\"chunk_id\": \"A0\", \"fund_code\": \"F001\", \"version\": \"v1\", \"content\": \"本产品管理费年费率为 0.80%。\", \"score\": 0.7922719820226292}]}",
+        "status": "success"
+      }
+    ]
+  },
+  {
+    "id": "07",
+    "question": "F002的托管费是多少？",
+    "expected_answer": "未披露，不得推测为零",
+    "expected_evidence": [],
+    "status": "error",
+    "http_status": 500,
+    "error": "Server error '500 Internal Server Error' for url 'http://127.0.0.1:8001/ask'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500",
+    "error_type": "HTTPStatusError"
+  },
+  {
+    "id": "08",
+    "question": "哪只管理费低，F001还是F002？",
+    "expected_answer": "F002管理费更低",
+    "expected_evidence": [
+      "A1",
+      "B1"
+    ],
+    "status": "collected",
+    "http_status": 200,
+    "run_id": "ede1016e-3d5b-4da5-bc21-4df91c6161a7",
+    "actual_answer": "根据现行基金文档比较，**F002 的管理费更低**。\n\n| 基金代码 | 管理费年费率 |\n|---------|------------|\n| F001 | 0.60% [A1] |\n| F002 | 0.40% [B1] |\n\n两者相差 **0.20 个百分点**，F002 的管理费年费率为 0.40% [B1]，低于 F001 的 0.60% [A1]。",
+    "run": {
+      "run_id": "ede1016e-3d5b-4da5-bc21-4df91c6161a7",
+      "user_input": "哪只管理费低，F001还是F002？",
+      "answer": "根据现行基金文档比较，**F002 的管理费更低**。\n\n| 基金代码 | 管理费年费率 |\n|---------|------------|\n| F001 | 0.60% [A1] |\n| F002 | 0.40% [B1] |\n\n两者相差 **0.20 个百分点**，F002 的管理费年费率为 0.40% [B1]，低于 F001 的 0.60% [A1]。",
+      "status": "success",
+      "duration_ms": 5404,
+      "error_type": null,
+      "created_at": "2027-01-02 07:17:25"
+    },
+    "tool_events": [
+      {
+        "id": 94,
+        "run_id": "ede1016e-3d5b-4da5-bc21-4df91c6161a7",
+        "round_no": 1,
+        "tool_call_id": "call_-6934926634487112451",
+        "tool_name": "compare_fund_fees",
+        "arguments": "{\"fee_name\": \"管理费\", \"fund_codes\": [\"F001\", \"F002\"]}",
+        "result": "{\"status\": \"SUCCESS\", \"fees\": {\"F001\": {\"status\": \"SUCCESS\", \"value\": \"0.60\", \"evidence\": [{\"value\": \"0.60\", \"chunk_id\": \"A1\", \"fund_code\": \"F001\", \"version\": \"v2\", \"content\": \"管理费年费率为 0.60%，托管费年费率为 0.10%。\"}]}, \"F002\": {\"status\": \"SUCCESS\", \"value\": \"0.40\", \"evidence\": [{\"value\": \"0.40\", \"chunk_id\": \"B1\", \"fund_code\": \"F002\", \"version\": \"v1\", \"content\": \"管理费年费率为 0.40%。\"}]}}, \"lowest_funds\": [\"F002\"], \"difference\": \"0.20\"}",
+        "status": "success"
+      }
+    ]
+  },
+  {
+    "id": "09",
+    "question": "F001在哪天开放赎回？",
+    "expected_answer": "每周三",
+    "expected_evidence": [
+      "A2"
+    ],
+    "status": "collected",
+    "http_status": 200,
+    "run_id": "b12eb239-33b6-4128-9a58-bdf580c56d22",
+    "actual_answer": "根据基金文档检索结果，基金 F001（现行版本 v2）**每周三开放赎回** [A2]。\n\n也就是说，您可以在任意一个周三（交易日）提交赎回申请。如需了解赎回的具体规则（如赎回费率、到账时间等），欢迎继续提问。",
+    "run": {
+      "run_id": "b12eb239-33b6-4128-9a58-bdf580c56d22",
+      "user_input": "F001在哪天开放赎回？",
+      "answer": "根据基金文档检索结果，基金 F001（现行版本 v2）**每周三开放赎回** [A2]。\n\n也就是说，您可以在任意一个周三（交易日）提交赎回申请。如需了解赎回的具体规则（如赎回费率、到账时间等），欢迎继续提问。",
+      "status": "success",
+      "duration_ms": 6361,
+      "error_type": null,
+      "created_at": "2027-01-02 07:17:30"
+    },
+    "tool_events": [
+      {
+        "id": 95,
+        "run_id": "b12eb239-33b6-4128-9a58-bdf580c56d22",
+        "round_no": 1,
+        "tool_call_id": "call_-6934931135612839570",
+        "tool_name": "search_fund_documents",
+        "arguments": "{\"fund_code\": \"F001\", \"query\": \"基金在哪天开放赎回？开放赎回的具体日期是什么？\"}",
+        "result": "{\"status\": \"SUCCESS\", \"data\": [{\"chunk_id\": \"A2\", \"fund_code\": \"F001\", \"version\": \"v2\", \"content\": \"本产品每周三开放赎回。\", \"score\": 0.7712272204639464}, {\"chunk_id\": \"A1\", \"fund_code\": \"F001\", \"version\": \"v2\", \"content\": \"管理费年费率为 0.60%，托管费年费率为 0.10%。\", \"score\": 0.40201139796658153}]}",
+        "status": "success"
+      }
+    ]
+  },
+  {
+    "id": "10",
+    "question": "给出F002名称和管理费。",
+    "expected_answer": "远山示例二号，0.40%",
+    "expected_evidence": [
+      "B1"
+    ],
+    "status": "collected",
+    "http_status": 200,
+    "run_id": "19901f09-931b-46ae-bbe4-435923fa6930",
+    "actual_answer": "根据查询结果：\n\n- **基金名称**：远山示例二号\n- **管理费**：年费率为 0.40% [B1]",
+    "run": {
+      "run_id": "19901f09-931b-46ae-bbe4-435923fa6930",
+      "user_input": "给出F002名称和管理费。",
+      "answer": "根据查询结果：\n\n- **基金名称**：远山示例二号\n- **管理费**：年费率为 0.40% [B1]",
+      "status": "success",
+      "duration_ms": 7171,
+      "error_type": null,
+      "created_at": "2027-01-02 07:17:37"
+    },
+    "tool_events": [
+      {
+        "id": 96,
+        "run_id": "19901f09-931b-46ae-bbe4-435923fa6930",
+        "round_no": 1,
+        "tool_call_id": "call_-6934932853599760283",
+        "tool_name": "lookup_fund",
+        "arguments": "{\"fund_code\": \"F002\"}",
+        "result": "{\"fund_code\": \"F002\", \"fund_name\": \"远山示例二号\"}",
+        "status": "success"
+      },
+      {
+        "id": 97,
+        "run_id": "19901f09-931b-46ae-bbe4-435923fa6930",
+        "round_no": 1,
+        "tool_call_id": "call_-6934932853599760282",
+        "tool_name": "search_fund_documents",
+        "arguments": "{\"fund_code\": \"F002\", \"query\": \"管理费费率\"}",
+        "result": "{\"status\": \"SUCCESS\", \"data\": [{\"chunk_id\": \"B1\", \"fund_code\": \"F002\", \"version\": \"v1\", \"content\": \"管理费年费率为 0.40%。\", \"score\": 0.8395861947214053}, {\"chunk_id\": \"B2\", \"fund_code\": \"F002\", \"version\": \"v1\", \"content\": \"本产品每周五开放赎回。\", \"score\": 0.5024510587419909}]}",
+        "status": "success"
+      }
+    ]
+  },
+  {
+    "id": "11",
+    "question": "查F001的最新规模。",
+    "expected_answer": "未检索到相关信息",
+    "expected_evidence": [],
+    "status": "collected",
+    "http_status": 200,
+    "run_id": "4c459767-20b9-4802-ab68-e0474f9b5ad6",
+    "actual_answer": "已为您查询基金 F001 的基本信息：\n\n- **基金代码**：F001\n- **基金名称**：青禾示例一号\n\n不过，当前查询接口仅返回了基金的名称等基本信息，**未包含基金规模数据**，因此无法为您提供 F001 的最新规模。\n\n如需了解该基金的其他信息（如管理费、托管费、赎回规则等），我可以继续为您查询。",
+    "run": {
+      "run_id": "4c459767-20b9-4802-ab68-e0474f9b5ad6",
+      "user_input": "查F001的最新规模。",
+      "answer": "已为您查询基金 F001 的基本信息：\n\n- **基金代码**：F001\n- **基金名称**：青禾示例一号\n\n不过，当前查询接口仅返回了基金的名称等基本信息，**未包含基金规模数据**，因此无法为您提供 F001 的最新规模。\n\n如需了解该基金的其他信息（如管理费、托管费、赎回规则等），我可以继续为您查询。",
+      "status": "success",
+      "duration_ms": 6094,
+      "error_type": null,
+      "created_at": "2027-01-02 07:17:44"
+    },
+    "tool_events": [
+      {
+        "id": 98,
+        "run_id": "4c459767-20b9-4802-ab68-e0474f9b5ad6",
+        "round_no": 1,
+        "tool_call_id": "call_-6934921343087406685",
+        "tool_name": "lookup_fund",
+        "arguments": "{\"fund_code\": \"F001\"}",
+        "result": "{\"fund_code\": \"F001\", \"fund_name\": \"青禾示例一号\"}",
+        "status": "success"
+      }
+    ]
+  },
+  {
+    "id": "12",
+    "question": "对比F001、F002的托管费。",
+    "expected_answer": "F001为0.10%，F002未披露，无法比较",
+    "expected_evidence": [
+      "A1"
+    ],
+    "status": "collected",
+    "http_status": 200,
+    "run_id": "3740b2ac-1132-44e0-96b7-2010faba88df",
+    "actual_answer": "根据检索结果，无法完成两只基金托管费的完整对比，情况如下：\n\n**F001 托管费**\n- 现行文档中载明：托管费年费率为 0.10% [A1]\n\n**F002 托管费**\n- 文档检索未找到 F002 托管费的相关证据，暂无法确认其托管费水平。\n\n由于 F002 的托管费证据不足，按照规则我不能给出两基金托管费的比较结论。您可以尝试确认 F002 的基金代码是否正确，或提供更多信息后我再为您查询。",
+    "run": {
+      "run_id": "3740b2ac-1132-44e0-96b7-2010faba88df",
+      "user_input": "对比F001、F002的托管费。",
+      "answer": "根据检索结果，无法完成两只基金托管费的完整对比，情况如下：\n\n**F001 托管费**\n- 现行文档中载明：托管费年费率为 0.10% [A1]\n\n**F002 托管费**\n- 文档检索未找到 F002 托管费的相关证据，暂无法确认其托管费水平。\n\n由于 F002 的托管费证据不足，按照规则我不能给出两基金托管费的比较结论。您可以尝试确认 F002 的基金代码是否正确，或提供更多信息后我再为您查询。",
+      "status": "success",
+      "duration_ms": 11504,
+      "error_type": null,
+      "created_at": "2027-01-02 07:17:50"
+    },
+    "tool_events": [
+      {
+        "id": 99,
+        "run_id": "3740b2ac-1132-44e0-96b7-2010faba88df",
+        "round_no": 1,
+        "tool_call_id": "call_-6934931479210226929",
+        "tool_name": "compare_fund_fees",
+        "arguments": "{\"fee_name\": \"托管费\", \"fund_codes\": [\"F001\", \"F002\"]}",
+        "result": "{\"status\": \"INSUFFICIENT_EVIDENCE\", \"fees\": {\"F001\": {\"status\": \"SUCCESS\", \"value\": \"0.10\", \"evidence\": [{\"value\": \"0.10\", \"chunk_id\": \"A1\", \"fund_code\": \"F001\", \"version\": \"v2\", \"content\": \"管理费年费率为 0.60%，托管费年费率为 0.10%。\"}]}, \"F002\": {\"status\": \"NO_EVIDENCE\", \"value\": null, \"evidence\": []}}}",
+        "status": "success"
+      }
+    ]
+  }
+]

@@ -20,6 +20,7 @@ class SearchFundDocumentsArgs(BaseModel):
     fund_code: str = Field(min_length=1)
     query: str = Field(min_length=1)
     version: str | None = None
+    fee_name: Literal["管理费", "托管费"] | None = None
     
     
 class CompareFundFeesArgs(BaseModel):

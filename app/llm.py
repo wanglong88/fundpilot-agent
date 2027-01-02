@@ -74,7 +74,12 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "search_fund_documents",
-            "description": "检索基金合同、赎回规则及指定版本的文档条款",
+            "description": (
+                "从基金原始文档中检索管理费、托管费、"
+                "合同条款、赎回规则及历史版本信息，"
+                "返回相关原文及证据编号。"
+                "普通基金费率问答优先使用此工具。"
+            ),
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -88,7 +93,22 @@ TOOLS = [
                     },
                     "version": {
                         "type": "string",
-                        "description": "明确指定的文档版本，如v1。不提供则查询现行版本"
+                        "description":  (
+                            "文档版本。查询现行版本时不传此参数；"
+                            "用户明确指定版本号时传入该版本号，例如v1；"
+                            "用户询问老版、旧版或历史版本，"
+                            "但未指定具体版本号时，传入historical。"
+                            "禁止自行猜测版本号。"
+                        )
+                    },
+                    "fee_name": {
+                        "type": "string",
+                        "enum": ["管理费", "托管费"],
+                        "description": (
+                            "查询单项管理费或托管费时务必传入对应名称；"
+                            "同时查询两项费率时分别调用本工具；"
+                            "非费率问题不传此参数。"
+                        )
                     }
                 },
                 "required": ["fund_code", "query"]
